@@ -1,6 +1,5 @@
 package com.sam.quizapp.security;
 
-
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
@@ -22,11 +21,12 @@ public class JwtService {
             @Value("${jwt.secret}") String secret,
             @Value("${jwt.expiration}") long expiration) {
 
+      
         this.key = Keys.hmacShaKeyFor(
-                secret.getBytes(StandardCharsets.UTF_8)
-        );
+                secret.getBytes(StandardCharsets.UTF_8));
 
         this.expiration = expiration;
+
     }
 
     // Generate JWT
@@ -36,8 +36,7 @@ public class JwtService {
                 .subject(username)
                 .issuedAt(new Date())
                 .expiration(
-                        new Date(System.currentTimeMillis() + expiration)
-                )
+                        new Date(System.currentTimeMillis() + expiration))
                 .signWith(key)
                 .compact();
     }

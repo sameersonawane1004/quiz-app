@@ -23,6 +23,7 @@ public class AuthService {
 
     @Autowired
     private JwtService jwtService;
+    
     public RegisterResponse register(@Valid RegisterRequest request) {
 
 
@@ -42,6 +43,9 @@ public class AuthService {
             user.setPassword(
                     passwordEncoder.encode(request.getPassword())
             );
+
+            //Set user role
+            user.setRole("USER");
 
             // Save user
             User savedUser = userDao.save(user);

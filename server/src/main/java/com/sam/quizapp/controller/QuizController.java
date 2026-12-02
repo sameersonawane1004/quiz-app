@@ -38,13 +38,18 @@ public class QuizController {
     }
 
     @GetMapping("/get/{id}")
-    public ResponseEntity<List<QuestionWrapper>> getQuizQuestions(@PathVariable Integer id){
-        return quizService.getQuizQuestions(id);
+    public ResponseEntity<List<QuestionWrapper>> getQuizQuestions(@PathVariable Integer id, Authentication authentication){
+        String email=authentication.getName();
+        return quizService.getQuizQuestions(id,email);
     }
 
     @PostMapping("/submit/{id}")
-    public ResponseEntity<Integer> submitQuiz(@PathVariable Integer id,@Valid @RequestBody List<SubmitQuizResponse> responses){
-        return quizService.calculateResult(id,responses);
+    public ResponseEntity<Integer> submitQuiz(@PathVariable Integer id,@Valid @RequestBody List<SubmitQuizResponse> responses,
+        Authentication authentication
+    )
+    {
+        String email=authentication.getName();
+        return quizService.calculateResult(id,responses,email);
     }
 
     @GetMapping("/user-quizess")

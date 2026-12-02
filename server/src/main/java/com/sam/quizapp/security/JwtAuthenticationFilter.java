@@ -7,7 +7,7 @@ import jakarta.servlet.http.HttpServletResponse;
 
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
-
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
 
 import org.springframework.stereotype.Component;
@@ -20,9 +20,11 @@ import java.util.Collections;
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final JwtService jwtService;
+    private final CustomUserDetailsService userDetailsService;
 
-    public JwtAuthenticationFilter(JwtService jwtService) {
+    public JwtAuthenticationFilter(JwtService jwtService, CustomUserDetailsService userDetailsService) {
         this.jwtService = jwtService;
+        this.userDetailsService=userDetailsService;
     }
 
     @Override
@@ -34,9 +36,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         // Get Authorization header
         String authHeader = request.getHeader("Authorization");
-        System.out.println(
-                "Authorization Header: " + authHeader
-        );
+        
 
         // No JWT present
         if (authHeader == null ||
@@ -52,21 +52,19 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         try {
 
             // Validate token
-            if (jwtService.isTokenValid(token)) {
+            if (jwtService.isTokenValid(token) && SecurityContextHolder.getContext().getAuthentication()== null) {
 
                 // Get email from token
                 String email =
                         jwtService.extractUsername(token);
-                System.out.println(
-                        "JWT User: " + email
-                );
+                UserDetails userDetails= userDetailsService.loadUserByUsername(email);
 
                 // Create authentication
                 UsernamePasswordAuthenticationToken authentication =
                         new UsernamePasswordAuthenticationToken(
-                                email,
+                                userDetails,
                                 null,
-                                Collections.emptyList()
+                                userDetails.getAuthorities()
                         );
 
                 authentication.setDetails(

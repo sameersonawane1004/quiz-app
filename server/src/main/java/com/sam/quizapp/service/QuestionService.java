@@ -1,8 +1,9 @@
+
 package com.sam.quizapp.service;
 
 import com.sam.quizapp.DAO.QuestionDao;
 import com.sam.quizapp.model.Question;
-import org.springframework.beans.factory.annotation.Autowire;
+import com.sam.quizapp.model.QuestionWrapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -17,32 +18,68 @@ public class QuestionService {
     @Autowired
     QuestionDao questionDao;
 
-    public ResponseEntity<List<Question>> getAllQuestions() {
+    public ResponseEntity<List<QuestionWrapper>> getAllQuestions() {
         try {
-            return new ResponseEntity<>(questionDao.findAll(), HttpStatus.OK);
+            List<Question> questions = questionDao.findAll();
+            List<QuestionWrapper> questionWrappers = new ArrayList<>();
+
+            for (Question question : questions) {
+                QuestionWrapper wrapper = new QuestionWrapper(
+                        question.getId(),
+                        question.getQuestionTitle(),
+                        question.getOption1(),
+                        question.getOption2(),
+                        question.getOption3(),
+                        question.getOption4()
+                );
+
+                questionWrappers.add(wrapper);
+            }
+
+            return new ResponseEntity<>(questionWrappers, HttpStatus.OK);
+
         } catch (Exception e) {
             e.printStackTrace();
+            return new ResponseEntity<>(new ArrayList<>(), HttpStatus.INTERNAL_SERVER_ERROR);
         }
-        return new ResponseEntity<>(new ArrayList<>(), HttpStatus.BAD_REQUEST);
     }
 
-    public ResponseEntity<List<Question>> getQuestionsByCategory(String category) {
-        try{
-            return new ResponseEntity<>(questionDao.findRandomQuestionsByCategory(category),HttpStatus.OK);
-        } catch (Exception e) {
+    public ResponseEntity<List<QuestionWrapper>> getQuestionsByCategory(String category) {
+        try {
+            List<Question>questions=questionDao.findRandomQuestionsByCategory(category);
+
+            List<QuestionWrapper>questionWrappers=new ArrayList<>();
+
+            for(Question question:questions){
+                QuestionWrapper wrapper=new QuestionWrapper(
+                    question.getId(),
+                    question.getQuestionTitle(),
+                    question.getOption1(),
+                    question.getOption2(),
+                    question.getOption3(),
+                    question.getOption4()
+                );
+                questionWrappers.add(wrapper);
+            }
+
+            return new ResponseEntity<>(questionWrappers,HttpStatus.OK);
+        } catch(Exception e){
             e.printStackTrace();
-        }
-        return new ResponseEntity<>(new ArrayList<>(),HttpStatus.BAD_REQUEST);
+            return new ResponseEntity<>(
+                new ArrayList<>(),
+                HttpStatus.INTERNAL_SERVER_ERROR
+            );
+        } 
     }
 
     public ResponseEntity<String> addQuestion(Question question) {
         try {
             questionDao.save(question);
             return new ResponseEntity<>("Success", HttpStatus.CREATED);
-        }catch (Exception e){
+        } catch (Exception e) {
             e.printStackTrace();
+            return new ResponseEntity<>("Failed to add question", HttpStatus.INTERNAL_SERVER_ERROR);
         }
-        return new ResponseEntity<>("Not Success",HttpStatus.NO_CONTENT);
     }
 
     public List<String> getCategories() {

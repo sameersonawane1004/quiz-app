@@ -65,7 +65,18 @@ public class SecurityConfig {
                                 "/auth/register",
                                 "/auth/login"
                         ).permitAll()
+                        
+                        //Only ADMIN can add quetions
+                        .requestMatchers(
+                                org.springframework.http.HttpMethod.POST,
+                                "/question/add"
+                        ).hasRole("ADMIN")
 
+                        //Only ADMIN can view all Quizzes
+                        .requestMatchers(
+                                org.springframework.http.HttpMethod.GET,
+                                "/quiz/all"
+                        ).hasRole("ADMIN")
                         // Other APIs need JWT
                         .anyRequest().authenticated()
                 )
