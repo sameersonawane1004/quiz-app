@@ -2,6 +2,7 @@
 package com.sam.quizapp.service;
 
 import com.sam.quizapp.DAO.QuestionDao;
+import com.sam.quizapp.DAO.QuizDao;
 import com.sam.quizapp.model.Question;
 import com.sam.quizapp.model.QuestionWrapper;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,6 +18,9 @@ public class QuestionService {
 
     @Autowired
     QuestionDao questionDao;
+
+    @Autowired 
+    QuizDao quizDao;
 
     public ResponseEntity<List<QuestionWrapper>> getAllQuestions() {
         try {
@@ -82,6 +86,54 @@ public class QuestionService {
         }
     }
 
+    public ResponseEntity<String> updateQuestion(Integer id, Question updateQuestion){
+        try{
+            Question existingQuestion = questionDao.findById(id).orElse(null);
+
+            if(existingQuestion==null){
+                return new ResponseEntity<>("Question not found",HttpStatus.NOT_FOUND);
+            }
+
+            existingQuestion.setQuestionTitle(updateQuestion.getQuestionTitle());
+            existingQuestion.setOption1(updateQuestion.getOption1());
+            existingQuestion.setOption2(updateQuestion.getOption2());
+            existingQuestion.setOption3(updateQuestion.getOption3());
+    existingQuestion.setOption4(updateQuestion.getOption4());
+    existingQuestion.setRightAnswer(updateQuestion.getRightAnswer());
+    existingQuestion.setDifficultlevel(updateQuestion.getDifficultlevel());
+    existingQuestion.setCategory(updateQuestion.getCategory());
+
+    questionDao.save(existingQuestion);
+
+    return new ResponseEntity<>("Question updated successfully",HttpStatus.OK);
+        }catch(Exception e){
+            e.printStackTrace();
+            return new ResponseEntity<>("Question Not Updated..!",HttpStatus.INTERNAL_SERVER_ERROR);
+            
+        }
+    }
+   
+    public ResponseEntity<String>deleteQuestion(Integer id){
+        try{
+            if(!questionDao.existsById(id)){
+                return new ResponseEntity<>("Question not found",HttpStatus.NOT_FOUND);
+            }
+            long count=quizDao.countByQuestions_Id(id);
+
+            if(count>0){
+                return new ResponseEntity<>("Cannot delete question because it is used in a quiz", HttpStatus.CONFLICT);
+            }
+
+            questionDao.deleteById(id);
+
+            return new ResponseEntity<>("Question deleted successfully", HttpStatus.OK);
+        }catch(Exception e){
+            e.printStackTrace();
+
+            return new ResponseEntity<>("Failed to delete question",HttpStatus.INTERNAL_SERVER_ERROR);
+        }
+    }
+   
     public List<String> getCategories() {
         return questionDao.findDistinctCategories();
     }

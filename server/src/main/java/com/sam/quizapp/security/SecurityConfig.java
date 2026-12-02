@@ -2,7 +2,7 @@ package com.sam.quizapp.security;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 
@@ -68,13 +68,20 @@ public class SecurityConfig {
                         
                         //Only ADMIN can add quetions
                         .requestMatchers(
-                                org.springframework.http.HttpMethod.POST,
+                                HttpMethod.POST,
                                 "/question/add"
                         ).hasRole("ADMIN")
-
+                        //Only ADMIN can update quetions
+                        .requestMatchers(
+                                HttpMethod.PUT,"/question/update/**"
+                        ).hasRole("ADMIN")
+                        //Only ADMIN can delete quetions
+                        .requestMatchers(
+                                HttpMethod.DELETE,"/question/delete/**"
+                        ).hasRole("ADMIN")
                         //Only ADMIN can view all Quizzes
                         .requestMatchers(
-                                org.springframework.http.HttpMethod.GET,
+                                HttpMethod.GET,
                                 "/quiz/all"
                         ).hasRole("ADMIN")
                         // Other APIs need JWT
