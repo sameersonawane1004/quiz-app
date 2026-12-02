@@ -12,6 +12,9 @@ import java.util.List;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+
 
 
 @RestController
@@ -50,8 +53,21 @@ public class QuestionController {
         return questionService.deleteQuestion(id);
     }
 
+    @GetMapping("/search")
+    public ResponseEntity<List<QuestionWrapper>> searchQuestions(@RequestParam String keyword) {
+        return questionService.searchQuestions(keyword);
+    }
+    
     @GetMapping("/categories")
     public ResponseEntity<List<String>> getCategories() {
         return ResponseEntity.ok(questionService.getCategories());
+    }
+
+    @GetMapping("/filter")
+    public ResponseEntity<List<QuestionWrapper>> filterQuestions(
+        @RequestParam String category,
+        @RequestParam String difficulty
+    ){
+        return questionService.filterQuestions(category, difficulty);
     }
 }

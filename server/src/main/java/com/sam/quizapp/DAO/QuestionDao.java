@@ -18,4 +18,8 @@ public interface QuestionDao extends JpaRepository<Question,Integer> {
 
     @Query("SELECT DISTINCT q.category FROM Question q")
     List<String> findDistinctCategories();
+
+    List<Question>findByQuestionTitleContainingIgnoreCase(String keyword);
+
+    boolean existsByQuestionTitleIgnoreCase(String questionTitle);
 }
