@@ -1,6 +1,9 @@
 package com.sam.quizapp.DAO;
 
 import com.sam.quizapp.model.Question;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
@@ -22,4 +25,6 @@ public interface QuestionDao extends JpaRepository<Question,Integer> {
     List<Question>findByQuestionTitleContainingIgnoreCase(String keyword);
 
     boolean existsByQuestionTitleIgnoreCase(String questionTitle);
+
+    Page<Question>findAll(Pageable pageable);
 }

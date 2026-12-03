@@ -6,6 +6,9 @@ import com.sam.quizapp.DAO.QuizDao;
 import com.sam.quizapp.model.Question;
 import com.sam.quizapp.model.QuestionWrapper;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
@@ -76,12 +79,11 @@ public class QuestionService {
     public ResponseEntity<String> addQuestion(Question question) {
         try {
 
-            boolean exists=questionDao.existsByQuestionTitleIgnoreCase( 
-                question.getQuestionTitle()
-            );
+            boolean exists = questionDao.existsByQuestionTitleIgnoreCase(
+                    question.getQuestionTitle());
 
-            if(exists){
-                return new ResponseEntity<>("Question already exists",HttpStatus.CONFLICT);
+            if (exists) {
+                return new ResponseEntity<>("Question already exists", HttpStatus.CONFLICT);
             }
             questionDao.save(question);
             return new ResponseEntity<>("Question added successfully", HttpStatus.CREATED);
@@ -139,60 +141,80 @@ public class QuestionService {
         }
     }
 
-    public ResponseEntity<List<QuestionWrapper>> searchQuestions(String keyword){
-        try{
-            List<Question> questions=questionDao.findByQuestionTitleContainingIgnoreCase(keyword);
-            List<QuestionWrapper>questionWrappers=new ArrayList<>();
+    public ResponseEntity<List<QuestionWrapper>> searchQuestions(String keyword) {
+        try {
+            List<Question> questions = questionDao.findByQuestionTitleContainingIgnoreCase(keyword);
+            List<QuestionWrapper> questionWrappers = new ArrayList<>();
 
-            for(Question question : questions){
-                QuestionWrapper wrapper=new QuestionWrapper(
-                    question.getId(),
-                     question.getQuestionTitle(),
-                    question.getOption1(),  
-                    question.getOption2(),
-                    question.getOption3(),
-                    question.getOption4()
-                );
+            for (Question question : questions) {
+                QuestionWrapper wrapper = new QuestionWrapper(
+                        question.getId(),
+                        question.getQuestionTitle(),
+                        question.getOption1(),
+                        question.getOption2(),
+                        question.getOption3(),
+                        question.getOption4());
 
-              
-              questionWrappers.add(wrapper);
+                questionWrappers.add(wrapper);
             }
 
-            return new ResponseEntity<>(questionWrappers,HttpStatus.OK);
-        }catch(Exception e){
+            return new ResponseEntity<>(questionWrappers, HttpStatus.OK);
+        } catch (Exception e) {
             e.printStackTrace();
 
             return new ResponseEntity<>(
-                new ArrayList<>(),
-                HttpStatus.INTERNAL_SERVER_ERROR
-            );
+                    new ArrayList<>(),
+                    HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }
+
     public List<String> getCategories() {
         return questionDao.findDistinctCategories();
     }
 
-
     public ResponseEntity<List<QuestionWrapper>> filterQuestions(
-        String category, String difficulty
-    ){
-        List<Question> questions=questionDao.findByCategoryAndDifficultlevel(category, difficulty);
+            String category, String difficulty) {
+        List<Question> questions = questionDao.findByCategoryAndDifficultlevel(category, difficulty);
 
-        List<QuestionWrapper> questionWrappers=new ArrayList<>();
+        List<QuestionWrapper> questionWrappers = new ArrayList<>();
 
-        for(Question question : questions){
+        for (Question question : questions) {
             QuestionWrapper wrapper = new QuestionWrapper(
+                    question.getId(),
+                    question.getQuestionTitle(),
+                    question.getOption1(),
+                    question.getOption2(),
+                    question.getOption3(),
+                    question.getOption4());
+
+            questionWrappers.add(wrapper);
+        }
+
+        return new ResponseEntity<>(questionWrappers, HttpStatus.OK);
+    }
+
+    public ResponseEntity<Page<QuestionWrapper>> getAllQuestions(int page, int size) {
+
+        if (page < 0) {
+            throw new IllegalArgumentException("Page number cannot be negative");
+        }
+
+        if (size <= 0 || size > 100) {
+            throw new IllegalArgumentException("Page size must be between 1 and 100");
+        }
+        Pageable pageable = PageRequest.of(page, size);
+
+        Page<Question> questions = questionDao.findAll(pageable);
+
+        Page<QuestionWrapper> questionWrappers = questions.map(question -> new QuestionWrapper(
                 question.getId(),
                 question.getQuestionTitle(),
                 question.getOption1(),
                 question.getOption2(),
                 question.getOption3(),
-                question.getOption4()
-                );
-
-            questionWrappers.add(wrapper);
-        }
-
-        return new ResponseEntity<>(questionWrappers,HttpStatus.OK);
+                question.getOption4()));
+        return new ResponseEntity<>(
+                questionWrappers,
+                HttpStatus.OK);
     }
 }

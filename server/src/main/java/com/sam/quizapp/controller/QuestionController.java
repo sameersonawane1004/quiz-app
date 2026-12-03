@@ -4,7 +4,11 @@ package com.sam.quizapp.controller;
 import com.sam.quizapp.model.Question;
 import com.sam.quizapp.model.QuestionWrapper;
 import com.sam.quizapp.service.QuestionService;
+
+import jakarta.validation.Valid;
+
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -29,6 +33,14 @@ public class QuestionController {
         return questionService.getAllQuestions();
     }
 
+    @GetMapping("/allQuestions/paginated")
+    public ResponseEntity<Page<QuestionWrapper>> getAllQuestions(
+        @RequestParam (defaultValue = "0") int page,
+        @RequestParam (defaultValue = "10") int size
+    ){
+        return questionService.getAllQuestions(page, size);
+    }
+
     @GetMapping("/category/{category}")
     public ResponseEntity<List<QuestionWrapper>> getQuestionsByCategory(
             @PathVariable String category) {
@@ -37,14 +49,14 @@ public class QuestionController {
 
     @PostMapping("/add")
     public ResponseEntity<String> addQuestion(
-            @RequestBody Question question) {
+            @Valid @RequestBody Question question) {
         return questionService.addQuestion(question);
     }
 
     @PutMapping("/update/{id}")
     public ResponseEntity<String> updateQuestion(
         @PathVariable Integer id,
-        @RequestBody Question question){
+        @Valid @RequestBody Question question){
             return questionService.updateQuestion(id, question);
         }
     
